@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المدرس - ExamPro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            text-decoration: none;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .dashboard {
+            padding: 3rem 0;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 3rem;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dashboard-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+
+        .card-content h3 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .card-content p {
+            color: #666;
+        }
+
+        .tests-list {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        .tests-list-header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 1.5rem;
+        }
+
+        .tests-list-content {
+            padding: 1.5rem;
+        }
+
+        .test-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .test-item:last-child {
+            border-bottom: none;
+        }
+
+        .test-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .test-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .test-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .create-test {
+            padding: 3rem 0;
+        }
+
+        .test-form {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .options-container {
+            margin-top: 1rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .add-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .add-question {
+            width: 100%;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: var(--border-radius);
+            color: #6c757d;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .test-code-display {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .test-code {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>ExamPro - لوحة المدرس</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active" id="dashboard-link">لوحة التحكم</a></li>
+                        <li><a href="#" id="student-exam-link">رابط دخول الطلاب</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- صفحة لوحة التحكم -->
+    <section class="dashboard" id="dashboard-page">
+        <div class="container">
+            <div class="dashboard-header">
+                <h2>لوحة تحكم المدرس</h2>
+                <button class="btn" id="create-test-btn">إنشاء اختبار جديد</button>
+            </div>
+            
+            <div class="dashboard-cards">
+                <div class="dashboard-card">
+                    <i class="fas fa-file-alt"></i>
+                    <div class="card-content">
+                        <h3 id="active-tests-count">0</h3>
+                        <p>الاختبارات النشطة</p>
+                    </div>
+                </div>
+                <div class="dashboard-card">
+                    <i class="fas fa-users"></i>
+                    <div class="card-content">
+                        <h3 id="students-count">0</h3>
+                        <p>الطلاب المشاركين</p>
+                    </div>
+                </div>
+                <div class="dashboard-card">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="card-content">
+                        <h3 id="success-rate">0%</h3>
+                        <p>متوسط النجاح</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tests-list">
+                <div class="tests-list-header">
+                    <h3>الاختبارات النشطة</h3>
+                </div>
+                <div class="tests-list-content" id="tests-list">
+                    <p>لا توجد اختبارات نشطة حالياً. قم بإنشاء اختبار جديد للبدء.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- صفحة إنشاء الاختبار -->
+    <section class="create-test hidden" id="create-test-page">
+        <div class="container">
+            <div class="dashboard-header">
+                <h2>إنشاء اختبار جديد</h2>
+                <div>
+                    <button class="btn btn-danger" id="cancel-test-btn">إلغاء</button>
+                    <button class="btn btn-success" id="save-test-btn">حفظ الاختبار</button>
+                </div>
+            </div>
+            
+            <div class="test-form">
+                <div class="form-group">
+                    <label for="test-title">عنوان الاختبار</label>
+                    <input type="text" id="test-title" class="form-control" placeholder="أدخل عنوان الاختبار">
+                </div>
+                
+                <div class="form-group">
+                    <label for="test-description">وصف الاختبار</label>
+                    <textarea id="test-description" class="form-control" rows="3" placeholder="أدخل وصفًا للاختبار"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="test-time">مدة الاختبار (بالدقائق)</label>
+                    <input type="number" id="test-time" class="form-control" value="30" min="5">
+                </div>
+            </div>
+            
+            <h3 style="margin-bottom: 1rem;">أسئلة الاختبار</h3>
+            
+            <div id="questions-container"></div>
+            
+            <button class="add-question" id="add-question-btn">
+                <i class="fas fa-plus"></i> إضافة سؤال جديد
+            </button>
+        </div>
+    </section>
+
+    <!-- صفحة رابط دخول الطلاب -->
+    <section class="dashboard hidden" id="student-exam-page">
+        <div class="container">
+            <div class="dashboard-header">
+                <h2>رابط دخول الطلاب</h2>
+                <button class="btn" id="back-to-dashboard">العودة للوحة التحكم</button>
+            </div>
+            
+            <div class="test-form">
+                <div class="form-group">
+                    <label>رابط الاختبارات للطلاب:</label>
+                    <div class="test-code-display">
+                        <input type="text" id="exam-link" class="form-control" value="exam.html" readonly>
+                        <button class="btn btn-success" id="copy-link-btn" style="margin-top: 10px;">
+                            <i class="fas fa-copy"></i> نسخ الرابط
+                        </button>
+                    </div>
+                </div>
+                
+                <div style="background: #e7f3ff; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                    <h4><i class="fas fa-graduation-cap"></i> تعليمات للطلاب:</h4>
+                    <p>1. افتح الرابط في المتصفح</p>
+                    <p>2. أدخل الاسم الكامل</p>
+                    <p>3. أدخل كود الاختبار الذي ستعطيه لهم</p>
+                    <p>4. ابدأ الاختبار</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- نافذة عرض كود الاختبار -->
+    <div class="modal" id="code-modal">
+        <div class="modal-content">
+            <h3>كود الاختبار</h3>
+            <div class="test-code-display">
+                <p>كود الاختبار الخاص بك هو:</p>
+                <div class="test-code" id="display-test-code">TEST_ABC123</div>
+                <p>شارك هذا الكود مع الطلاب لدخول الاختبار</p>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 1.5rem;">
+                <button class="btn btn-success" id="copy-code-btn">نسخ الكود</button>
+                <button class="btn" id="close-code-modal">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // الحل الفوري والمباشر - تأكد من أن جميع الأزرار تعمل
+        console.log("🚀 بدء تحميل النظام...");
+
+        // العناصر الأساسية
+        const dashboardPage = document.getElementById('dashboard-page');
+        const createTestPage = document.getElementById('create-test-page');
+        const studentExamPage = document.getElementById('student-exam-page');
+        
+        // الأزرار الرئيسية
+        const createTestBtn = document.getElementById('create-test-btn');
+        const cancelTestBtn = document.getElementById('cancel-test-btn');
+        const saveTestBtn = document.getElementById('save-test-btn');
+        const backToDashboard = document.getElementById('back-to-dashboard');
+        const dashboardLink = document.getElementById('dashboard-link');
+        const studentExamLink = document.getElementById('student-exam-link');
+        const addQuestionBtn = document.getElementById('add-question-btn');
+        const copyLinkBtn = document.getElementById('copy-link-btn');
+        const copyCodeBtn = document.getElementById('copy-code-btn');
+        const closeCodeModal = document.getElementById('close-code-modal');
+
+        // الحل المباشر: إضافة مستمعي الأحداث فور تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("✅ الصفحة محملة بالكامل");
+            
+            // اختبار أن جميع العناصر موجودة
+            console.log("🔍 التحقق من العناصر:");
+            console.log("- زر إنشاء اختبار:", createTestBtn);
+            console.log("- رابط الطلاب:", studentExamLink);
+            console.log("- زر الإلغاء:", cancelTestBtn);
+            console.log("- زر العودة:", backToDashboard);
+            
+            // الحل الفوري: إضافة مستمعي الأحداث مباشرة
+            initializeAllButtons();
+            
+            // إضافة سؤال افتراضي
+            addNewQuestion();
+        });
+
+        // دالة لتهيئة جميع الأزرار
+        function initializeAllButtons() {
+            console.log("🔧 جاري تهيئة جميع الأزرار...");
+            
+            // 1. زر إنشاء اختبار جديد - الحل المباشر
+            if (createTestBtn) {
+                createTestBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("🎯 تم النقر على زر إنشاء اختبار جديد");
+                    showPage('create-test-page');
+                });
+                
+                // نسخة احتياطية
+                createTestBtn.onclick = function(e) {
+                    e.preventDefault();
+                    console.log("🔄 النسخة الاحتياطية: زر إنشاء اختبار");
+                    showPage('create-test-page');
+                };
+            }
+
+            // 2. رابط دخول الطلاب - الحل المباشر
+            if (studentExamLink) {
+                studentExamLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("🎯 تم النقر على رابط دخول الطلاب");
+                    showPage('student-exam-page');
+                });
+                
+                // نسخة احتياطية
+                studentExamLink.onclick = function(e) {
+                    e.preventDefault();
+                    console.log("🔄 النسخة الاحتياطية: رابط الطلاب");
+                    showPage('student-exam-page');
+                };
+            }
+
+            // 3. زر الإلغاء في صفحة إنشاء الاختبار
+            if (cancelTestBtn) {
+                cancelTestBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("🎯 تم النقر على زر الإلغاء");
+                    showPage('dashboard-page');
+                });
+            }
+
+            // 4. زر العودة للوحة التحكم
+            if (backToDashboard) {
+                backToDashboard.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("🎯 تم النقر على زر العودة");
+                    showPage('dashboard-page');
+                });
+            }
+
+            // 5. رابط لوحة التحكم
+            if (dashboardLink) {
+                dashboardLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("🎯 تم النقر على لوحة التحكم");
+                    showPage('dashboard-page');
+                });
+            }
+
+            // 6. زر إضافة سؤال
+            if (addQuestionBtn) {
+                addQuestionBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("🎯 تم النقر على إضافة سؤال");
+                    addNewQuestion();
+                });
+            }
+
+            // 7. زر حفظ الاختبار
+            if (saveTestBtn) {
+                saveTestBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("🎯 تم النقر على حفظ الاختبار");
+                    saveTest();
+                });
+            }
+
+            // 8. زر نسخ الرابط
+            if (copyLinkBtn) {
+                copyLinkBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("🎯 تم النقر على نسخ الرابط");
+                    copyExamLink();
+                });
+            }
+
+            // 9. زر نسخ الكود
+            if (copyCodeBtn) {
+                copyCodeBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("🎯 تم النقر على نسخ الكود");
+                    copyTestCode();
+                });
+            }
+
+            // 10. زر إغلاق نافذة الكود
+            if (closeCodeModal) {
+                closeCodeModal.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log("🎯 تم النقر على إغلاق النافذة");
+                    document.getElementById('code-modal').style.display = 'none';
+                });
+            }
+
+            console.log("✅ تم تهيئة جميع الأزرار بنجاح");
+        }
+
+        // دالة عرض الصفحة
+        function showPage(pageName) {
+            console.log("📄 جاري عرض الصفحة:", pageName);
+            
+            // إخفاء جميع الصفحات أولاً
+            if (dashboardPage) dashboardPage.classList.add('hidden');
+            if (createTestPage) createTestPage.classList.add('hidden');
+            if (studentExamPage) studentExamPage.classList.add('hidden');
+            
+            // إظهار الصفحة المطلوبة
+            if (pageName === 'dashboard-page' && dashboardPage) {
+                dashboardPage.classList.remove('hidden');
+                console.log("✅ تم عرض لوحة التحكم");
+            } else if (pageName === 'create-test-page' && createTestPage) {
+                createTestPage.classList.remove('hidden');
+                console.log("✅ تم عرض صفحة إنشاء الاختبار");
+            } else if (pageName === 'student-exam-page' && studentExamPage) {
+                studentExamPage.classList.remove('hidden');
+                console.log("✅ تم عرض صفحة رابط الطلاب");
+            } else {
+                console.error("❌ صفحة غير معروفة:", pageName);
+            }
+        }
+
+        // دالة إضافة سؤال جديد
+        function addNewQuestion() {
+            console.log("➕ جاري إضافة سؤال جديد");
+            const questionsContainer = document.getElementById('questions-container');
+            if (!questionsContainer) {
+                console.error("❌ حاوية الأسئلة غير موجودة");
+                return;
+            }
+            
+            const questionCount = questionsContainer.children.length + 1;
+            
+            const questionHTML = `
+                <div class="question-card" data-index="${questionCount}">
+                    <div class="question-header">
+                        <h4>السؤال ${questionCount}</h4>
+                        <button class="btn btn-danger btn-sm delete-question">حذف السؤال</button>
+                    </div>
+                    <div class="form-group">
+                        <textarea class="form-control" placeholder="أدخل نص السؤال" rows="3"></textarea>
+                    </div>
+                    <div class="options-container">
+                        <div class="option-item">
+                            <input type="radio" name="correct-${questionCount}" checked>
+                            <input type="text" class="form-control" placeholder="الإجابة الأولى">
+                            <button class="btn btn-danger btn-sm remove-option">×</button>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="correct-${questionCount}">
+                            <input type="text" class="form-control" placeholder="الإجابة الثانية">
+                            <button class="btn btn-danger btn-sm remove-option">×</button>
+                        </div>
+                        <div class="add-option">
+                            <i class="fas fa-plus"></i> إضافة خيار
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            questionsContainer.insertAdjacentHTML('beforeend', questionHTML);
+            
+            // إضافة مستمعي الأحداث للعناصر الجديدة
+            const newQuestion = questionsContainer.lastElementChild;
+            setupQuestionEvents(newQuestion);
+            
+            console.log("✅ تم إضافة السؤال بنجاح");
+        }
+
+        // دالة إعداد أحداث السؤال
+        function setupQuestionEvents(questionElement) {
+            const deleteBtn = questionElement.querySelector('.delete-question');
+            const addOptionBtn = questionElement.querySelector('.add-option');
+            const removeOptionBtns = questionElement.querySelectorAll('.remove-option');
+            
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', function() {
+                    const questionsContainer = document.getElementById('questions-container');
+                    if (questionsContainer.children.length > 1) {
+                        questionElement.remove();
+                        updateQuestionNumbers();
+                    } else {
+                        alert('يجب أن يحتوي الاختبار على سؤال واحد على الأقل');
+                    }
+                });
+            }
+            
+            if (addOptionBtn) {
+                addOptionBtn.addEventListener('click', function() {
+                    addOption(questionElement);
+                });
+            }
+            
+            removeOptionBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const optionItem = this.parentElement;
+                    if (optionItem.parentElement.children.length > 3) {
+                        optionItem.remove();
+                    } else {
+                        alert('يجب أن يحتوي السؤال على خيارين على الأقل');
+                    }
+                });
+            });
+        }
+
+        // دالة إضافة خيار
+        function addOption(questionElement) {
+            const optionsContainer = questionElement.querySelector('.options-container');
+            const optionCount = optionsContainer.children.length;
+            
+            const optionHTML = `
+                <div class="option-item">
+                    <input type="radio" name="correct-${questionElement.dataset.index}">
+                    <input type="text" class="form-control" placeholder="الإجابة ${optionCount}">
+                    <button class="btn btn-danger btn-sm remove-option">×</button>
+                </div>
+            `;
+            
+            const addOptionBtn = optionsContainer.querySelector('.add-option');
+            addOptionBtn.insertAdjacentHTML('beforebegin', optionHTML);
+            
+            // إضافة مستمع حدث للزر الجديد
+            const newOption = addOptionBtn.previousElementSibling;
+            const removeBtn = newOption.querySelector('.remove-option');
+            if (removeBtn) {
+                removeBtn.addEventListener('click', function() {
+                    const optionItem = this.parentElement;
+                    if (optionItem.parentElement.children.length > 3) {
+                        optionItem.remove();
+                    } else {
+                        alert('يجب أن يحتوي السؤال على خيارين على الأقل');
+                    }
+                });
+            }
+        }
+
+        // دالة تحديث أرقام الأسئلة
+        function updateQuestionNumbers() {
+            const questions = document.querySelectorAll('.question-card');
+            questions.forEach((question, index) => {
+                question.dataset.index = index + 1;
+                const title = question.querySelector('h4');
+                if (title) {
+                    title.textContent = "السؤال " + (index + 1);
+                }
+                // تحديث أسماء أزرار الراديو
+                const radioButtons = question.querySelectorAll('input[type="radio"]');
+                radioButtons.forEach(radio => {
+                    radio.name = "correct-" + (index + 1);
+                });
+            });
+        }
+
+        // دالة نسخ رابط الامتحان
+        function copyExamLink() {
+            const examLink = document.getElementById('exam-link');
+            if (examLink) {
+                examLink.select();
+                document.execCommand('copy');
+                alert('✅ تم نسخ رابط الاختبار إلى الحافظة!');
+            }
+        }
+
+        // دالة نسخ كود الاختبار
+        function copyTestCode() {
+            const testCode = document.getElementById('display-test-code');
+            if (testCode) {
+                const textArea = document.createElement("textarea");
+                textArea.value = testCode.textContent;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('✅ تم نسخ كود الاختبار إلى الحافظة!');
+            }
+        }
+
+        // دالة حفظ الاختبار
+        function saveTest() {
+            console.log("💾 جاري حفظ الاختبار...");
+            
+            const title = document.getElementById('test-title').value.trim();
+            const description = document.getElementById('test-description').value.trim();
+            const time = document.getElementById('test-time').value;
+            
+            if (!title) {
+                alert('يرجى إدخال عنوان للاختبار');
+                return;
+            }
+            
+            const questions = [];
+            const questionCards = document.querySelectorAll('.question-card');
+            let hasErrors = false;
+            
+            questionCards.forEach((card, index) => {
+                const questionText = card.querySelector('textarea').value.trim();
+                const options = [];
+                let correctAnswer = -1;
+
+                if (!questionText) {
+                    alert("يرجى إدخال نص السؤال " + (index + 1));
+                    hasErrors = true;
+                    return;
+                }
+
+                const optionInputs = card.querySelectorAll('.option-item input[type="text"]');
+                const radioInputs = card.querySelectorAll('.option-item input[type="radio"]');
+
+                optionInputs.forEach((input, optIndex) => {
+                    const optionText = input.value.trim();
+                    if (!optionText) {
+                        alert("يرجى إدخال نص الخيار " + (optIndex + 1) + " في السؤال " + (index + 1));
+                        hasErrors = true;
+                        return;
+                    }
+                    options.push(optionText);
+
+                    if (radioInputs[optIndex].checked) {
+                        correctAnswer = optIndex;
+                    }
+                });
+
+                if (correctAnswer === -1) {
+                    alert("يرجى تحديد الإجابة الصحيحة للسؤال " + (index + 1));
+                    hasErrors = true;
+                    return;
+                }
+
+                if (options.length < 2) {
+                    alert("يجب أن يحتوي السؤال " + (index + 1) + " على خيارين على الأقل");
+                    hasErrors = true;
+                    return;
+                }
+
+                questions.push({
+                    text: questionText,
+                    options: options,
+                    correctAnswer: correctAnswer
+                });
+            });
+            
+            if (hasErrors) return;
+            
+            // إنشاء كود الاختبار
+            const testId = 'TEST_' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            
+            // حفظ في localStorage
+            const examData = {
+                id: testId,
+                title: title,
+                description: description,
+                time: parseInt(time),
+                questions: questions,
+                createdAt: new Date().toLocaleDateString('ar-EG'),
+                isActive: true
+            };
+            
+            // الحصول على الاختبارات الحالية أو إنشاء جديد
+            const existingExams = JSON.parse(localStorage.getItem('exampro_exams')) || {};
+            existingExams[testId] = examData;
+            localStorage.setItem('exampro_exams', JSON.stringify(existingExams));
+            
+            // عرض كود الاختبار
+            document.getElementById('display-test-code').textContent = testId;
+            document.getElementById('code-modal').style.display = 'flex';
+            
+            console.log("✅ تم حفظ الاختبار بنجاح:", testId);
+        }
+
+        // حل إضافي: إعادة محاولة التهيئة بعد ثانية
+        setTimeout(function() {
+            console.log("🔄 فحص نهائي للأزرار...");
+            if (!createTestBtn.onclick) {
+                console.log("⚠  إضافة مستمعات احتياطية...");
+                initializeAllButtons();
+            }
+        }, 1000);
+
+        console.log("🎉 تم تحميل النظام بنجاح!");
+    </script>
+</body>
+</html>

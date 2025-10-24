@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الاختبارات الآمن - ExamPro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --border-radius: 16px;
+            --box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="%23ffffff10" points="0,1000 1000,0 1000,1000"/></svg>');
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .security-alert {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(90deg, var(--danger), #e01a6f);
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .security-alert i {
+            margin-left: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 60px auto 20px;
+            position: relative;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo-content {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--glass-border);
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-content {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+            background: white;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            text-decoration: none;
+            text-align: center;
+            font-size: 1rem;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #3aa8d0);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #e01a6f);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #e68900);
+        }
+
+        .exam-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .info-item {
+            background: rgba(67, 97, 238, 0.1);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(67, 97, 238, 0.2);
+        }
+
+        .info-item i {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .info-item .value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .info-item .label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        .question-container {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            border: 1px solid #e9ecef;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            line-height: 1.8;
+            color: var(--dark);
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.03);
+        }
+
+        .option-label.selected {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.08);
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.1);
+        }
+
+        .option-radio {
+            display: none;
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 1rem;
+        }
+
+        .exam-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .exam-controls .btn {
+            flex: 1;
+        }
+
+        .progress-container {
+            margin: 2rem 0;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .security-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .security-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .security-item i {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .security-item span {
+            font-size: 0.8rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .fullscreen-warning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .warning-content {
+            max-width: 500px;
+        }
+
+        .warning-content i {
+            font-size: 4rem;
+            color: var(--danger);
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        .timer-warning {
+            background: var(--danger);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            margin: 1rem 0;
+            display: none;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 40px auto 20px;
+            }
+            
+            .logo-content {
+                padding: 1rem 1.5rem;
+            }
+            
+            .logo h1 {
+                font-size: 1.5rem;
+            }
+            
+            .exam-controls {
+                flex-direction: column;
+            }
+            
+            .security-features {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- تنبيهات الأمان -->
+    <div class="security-alert" id="securityAlert">
+        <i class="fas fa-shield-alt"></i>
+        <span id="alertMessage">تم الكشف عن محاولة خروج من النافذة!</span>
+    </div>
+
+    <!-- تحذير الخروج من وضع ملء الشاشة -->
+    <div class="fullscreen-warning" id="fullscreenWarning">
+        <div class="warning-content">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h2>تحذير أمني</h2>
+            <p>لضمان نزاهة الاختبار، يرجى العودة إلى وضع ملء الشاشة</p>
+            <p>سيتم إنهاء الاختبار تلقائياً في حالة الخروج من وضع ملء الشاشة</p>
+            <button class="btn btn-warning" onclick="enterFullscreen()">العودة إلى وضع الامتحان</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- الشعار -->
+        <div class="logo">
+            <div class="logo-content">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>ExamPro - منصة الاختبارات</h1>
+            </div>
+        </div>
+
+        <!-- صفحة دخول الطالب -->
+        <div class="card fade-in" id="loginPage">
+            <div class="card-header">
+                <h2>دخول إلى الاختبار</h2>
+                <p>أدخل بياناتك للبدء في الاختبار</p>
+            </div>
+            <div class="card-content">
+                <div class="form-group">
+                    <label for="studentName"><i class="fas fa-user"></i> الاسم الكامل</label>
+                    <input type="text" id="studentName" class="form-control" placeholder="أدخل اسمك الثلاثي" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="examCode"><i class="fas fa-key"></i> كود الاختبار</label>
+                    <input type="text" id="examCode" class="form-control" placeholder="أدخل كود الاختبار" required>
+                </div>
+
+                <div class="security-features">
+                    <div class="security-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>نظام آمن</span>
+                    </div>
+                    <div class="security-item">
+                        <i class="fas fa-stopwatch"></i>
+                        <span>مؤقت زمني</span>
+                    </div>
+                    <div class="security-item">
+                        <i class="fas fa-user-lock"></i>
+                        <span>حماية من الغش</span>
+                    </div>
+                    <div class="security-item">
+                        <i class="fas fa-lock"></i>
+                        <span>جلسة واحدة</span>
+                    </div>
+                </div>
+
+                <button class="btn" id="startExamBtn">
+                    <i class="fas fa-play"></i> بدء الاختبار
+                </button>
+            </div>
+        </div>
+
+        <!-- صفحة معلومات الاختبار -->
+        <div class="card hidden" id="examInfoPage">
+            <div class="card-header">
+                <h2 id="examTitle">معلومات الاختبار</h2>
+                <p>اقرأ التعليمات بعناية قبل البدء</p>
+            </div>
+            <div class="card-content">
+                <div class="exam-info">
+                    <div class="info-item">
+                        <i class="fas fa-clock"></i>
+                        <div class="value" id="infoTime">30 دقيقة</div>
+                        <div class="label">مدة الاختبار</div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-question-circle"></i>
+                        <div class="value" id="infoQuestions">20 سؤال</div>
+                        <div class="label">عدد الأسئلة</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <h3>تعليمات هامة:</h3>
+                    <ul style="padding-right: 1.5rem; margin-top: 1rem; color: #555;">
+                        <li style="margin-bottom: 0.5rem;">لا يمكنك الخروج من الاختبار بعد البدء</li>
+                        <li style="margin-bottom: 0.5rem;">سيتم إنهاء الاختبار تلقائياً عند انتهاء الوقت</li>
+                        <li style="margin-bottom: 0.5rem;">يمنع تغيير النافذة أو فتح أي تطبيق آخر</li>
+                        <li style="margin-bottom: 0.5rem;">سيتم تسجيل أي محاولة للغش</li>
+                        <li>لا يمكن إعادة الاختبار من نفس الجهاز</li>
+                    </ul>
+                </div>
+
+                <div class="exam-controls">
+                    <button class="btn btn-danger" id="backToLoginBtn">
+                        <i class="fas fa-arrow-right"></i> رجوع
+                    </button>
+                    <button class="btn btn-success" id="confirmStartBtn">
+                        <i class="fas fa-check"></i> موافق وأبدأ الاختبار
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة الامتحان -->
+        <div class="card hidden" id="examPage">
+            <div class="card-header">
+                <h2 id="currentExamTitle">الاختبار</h2>
+                <div class="progress-container">
+                    <div class="progress-info">
+                        <span>الوقت المتبقي: <span id="timeLeft">30:00</span></span>
+                        <span>السؤال: <span id="questionCounter">1</span>/<span id="totalQuestions">20</span></span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" id="examProgress"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="timer-warning" id="timerWarning">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>تنبيه! الوقت المتبقي أقل من 5 دقائق</span>
+                </div>
+
+                <div class="question-container">
+                    <div class="question-text" id="questionText">
+                        يظهر نص السؤال هنا...
+                    </div>
+                    
+                    <div class="options-list" id="optionsList">
+                        <!-- يتم إضافة الخيارات ديناميكياً -->
+                    </div>
+                </div>
+
+                <div class="exam-controls">
+                    <button class="btn" id="prevQuestionBtn">
+                        <i class="fas fa-arrow-right"></i> السابق
+                    </button>
+                    <button class="btn btn-success" id="nextQuestionBtn">
+                        <i class="fas fa-arrow-left"></i> التالي
+                    </button>
+                    <button class="btn btn-danger" id="submitExamBtn">
+                        <i class="fas fa-flag"></i> إنهاء الاختبار
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة النتائج -->
+        <div class="card hidden" id="resultsPage">
+            <div class="card-header">
+                <h2>نتيجة الاختبار</h2>
+                <p>تهانينا! لقد أكملت الاختبار</p>
+            </div>
+            <div class="card-content">
+                <div style="text-align: center; margin: 2rem 0;">
+                    <i class="fas fa-trophy" style="font-size: 4rem; color: var(--success); margin-bottom: 1rem;"></i>
+                    <div class="score" style="font-size: 3rem; font-weight: 700; color: var(--primary); margin: 1rem 0;">
+                        85%
+                    </div>
+                    <p style="color: #666; font-size: 1.1rem;">لقد أجبت بشكل صحيح على 17 من 20 سؤال</p>
+                </div>
+
+                <div style="background: rgba(67, 97, 238, 0.05); padding: 1.5rem; border-radius: 12px; margin: 1.5rem 0;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                        <span>الاسم:</span>
+                        <span style="font-weight: 600;" id="resultStudentName">أحمد محمد</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                        <span>الاختبار:</span>
+                        <span style="font-weight: 600;" id="resultExamName">اختبار الرياضيات</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                        <span>الوقت المستغرق:</span>
+                        <span style="font-weight: 600;" id="resultTimeSpent">24:35 دقيقة</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>تاريخ الإجراء:</span>
+                        <span style="font-weight: 600;" id="resultDate">20 أكتوبر 2023</span>
+                    </div>
+                </div>
+
+                <button class="btn" id="newExamBtn">
+                    <i class="fas fa-redo"></i> اختبار جديد
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // نظام التخزين الموحد المبسط
+        const STORAGE_KEYS = {
+            EXAMS: 'exampro_exams',
+            RESULTS: 'exampro_results',
+            ATTEMPTS: 'exampro_attempts',
+            DEVICE_ID: 'exampro_device_id'
+        };
+
+        // وظائف التخزين
+        const Storage = {
+            // الحصول على جميع الاختبارات
+            getAllExams() {
+                return JSON.parse(localStorage.getItem(STORAGE_KEYS.EXAMS)) || {};
+            },
+
+            // الحصول على اختبار محدد
+            getExam(examId) {
+                const exams = this.getAllExams();
+                return exams[examId] || null;
+            },
+
+            // حفظ نتيجة
+            saveResult(examId, resultData) {
+                const results = JSON.parse(localStorage.getItem(STORAGE_KEYS.RESULTS)) || {};
+                if (!results[examId]) {
+                    results[examId] = [];
+                }
+                
+                results[examId].push({
+                    ...resultData,
+                    timestamp: new Date().toISOString()
+                });
+                
+                localStorage.setItem(STORAGE_KEYS.RESULTS, JSON.stringify(results));
+            },
+
+            // الحصول على معرف الجهاز
+            getDeviceId() {
+                let deviceId = localStorage.getItem(STORAGE_KEYS.DEVICE_ID);
+                if (!deviceId) {
+                    deviceId = 'device_' + Math.random().toString(36).substr(2, 16);
+                    localStorage.setItem(STORAGE_KEYS.DEVICE_ID, deviceId);
+                }
+                return deviceId;
+            },
+
+            // التحقق من المحاولات السابقة
+            hasPreviousAttempt() {
+                const attempts = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTEMPTS)) || {};
+                const deviceId = this.getDeviceId();
+                return attempts[deviceId] || false;
+            },
+
+            // تسجيل محاولة
+            recordAttempt() {
+                const attempts = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTEMPTS)) || {};
+                const deviceId = this.getDeviceId();
+                attempts[deviceId] = {
+                    timestamp: new Date().toISOString(),
+                    deviceInfo: navigator.userAgent
+                };
+                localStorage.setItem(STORAGE_KEYS.ATTEMPTS, JSON.stringify(attempts));
+            }
+        };
+
+        // بيانات التطبيق
+        let currentExam = null;
+        let currentQuestionIndex = 0;
+        let studentAnswers = [];
+        let examTimer = null;
+        let examTimeLeft = 0;
+        let examStarted = false;
+        let securityViolations = 0;
+
+        // عناصر DOM
+        const elements = {
+            // الصفحات
+            loginPage: document.getElementById('loginPage'),
+            examInfoPage: document.getElementById('examInfoPage'),
+            examPage: document.getElementById('examPage'),
+            resultsPage: document.getElementById('resultsPage'),
+            
+            // عناصر الدخول
+            studentName: document.getElementById('studentName'),
+            examCode: document.getElementById('examCode'),
+            startExamBtn: document.getElementById('startExamBtn'),
+            
+            // معلومات الاختبار
+            examTitle: document.getElementById('examTitle'),
+            infoTime: document.getElementById('infoTime'),
+            infoQuestions: document.getElementById('infoQuestions'),
+            backToLoginBtn: document.getElementById('backToLoginBtn'),
+            confirmStartBtn: document.getElementById('confirmStartBtn'),
+            
+            // صفحة الامتحان
+            currentExamTitle: document.getElementById('currentExamTitle'),
+            timeLeft: document.getElementById('timeLeft'),
+            questionCounter: document.getElementById('questionCounter'),
+            totalQuestions: document.getElementById('totalQuestions'),
+            examProgress: document.getElementById('examProgress'),
+            questionText: document.getElementById('questionText'),
+            optionsList: document.getElementById('optionsList'),
+            prevQuestionBtn: document.getElementById('prevQuestionBtn'),
+            nextQuestionBtn: document.getElementById('nextQuestionBtn'),
+            submitExamBtn: document.getElementById('submitExamBtn'),
+            timerWarning: document.getElementById('timerWarning'),
+            
+            // صفحة النتائج
+            resultStudentName: document.getElementById('resultStudentName'),
+            resultExamName: document.getElementById('resultExamName'),
+            resultTimeSpent: document.getElementById('resultTimeSpent'),
+            resultDate: document.getElementById('resultDate'),
+            newExamBtn: document.getElementById('newExamBtn'),
+            
+            // الأمان
+            securityAlert: document.getElementById('securityAlert'),
+            alertMessage: document.getElementById('alertMessage'),
+            fullscreenWarning: document.getElementById('fullscreenWarning')
+        };
+
+        // تهيئة التطبيق
+        function initApp() {
+            setupEventListeners();
+            setupSecurityMeasures();
+            checkPreviousAttempt();
+        }
+
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // بدء الاختبار
+            elements.startExamBtn.addEventListener('click', startExamProcess);
+            
+            // التنقل
+            elements.backToLoginBtn.addEventListener('click', () => showPage('loginPage'));
+            elements.confirmStartBtn.addEventListener('click', startExam);
+            elements.newExamBtn.addEventListener('click', () => {
+                localStorage.removeItem(STORAGE_KEYS.ATTEMPTS);
+                showPage('loginPage');
+            });
+            
+            // التحكم في الامتحان
+            elements.prevQuestionBtn.addEventListener('click', showPreviousQuestion);
+            elements.nextQuestionBtn.addEventListener('click', showNextQuestion);
+            elements.submitExamBtn.addEventListener('click', confirmSubmitExam);
+        }
+
+        // إجراءات الأمان
+        function setupSecurityMeasures() {
+            // منع نسخ النص
+            document.addEventListener('copy', (e) => {
+                if (examStarted) {
+                    e.preventDefault();
+                    showSecurityAlert('تم منع نسخ النص');
+                }
+            });
+            
+            // منع لصق النص
+            document.addEventListener('paste', (e) => {
+                if (examStarted) {
+                    e.preventDefault();
+                    showSecurityAlert('تم منع لصق النص');
+                }
+            });
+            
+            // منع فتح قائمة السياق (زر الماوس الأيمن)
+            document.addEventListener('contextmenu', (e) => {
+                if (examStarted) {
+                    e.preventDefault();
+                    showSecurityAlert('تم منع فتح القائمة');
+                }
+            });
+            
+            // كشف تغيير النافذة
+            document.addEventListener('visibilitychange', () => {
+                if (examStarted && document.hidden) {
+                    securityViolations++;
+                    showSecurityAlert('تم الكشف عن ترك نافذة الاختبار');
+                    elements.examPage.classList.add('shake');
+                    setTimeout(() => elements.examPage.classList.remove('shake'), 500);
+                    
+                    if (securityViolations >= 3) {
+                        autoSubmitExam('تم إنهاء الاختبار بسبب مخالفات أمنية متعددة');
+                    }
+                }
+            });
+            
+            // منع مفاتيح الاختصار
+            document.addEventListener('keydown', (e) => {
+                if (examStarted) {
+                    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C'))) {
+                        e.preventDefault();
+                        showSecurityAlert('تم منع فتح أدوات المطورين');
+                        return false;
+                    }
+                }
+            });
+        }
+
+        // التحقق من المحاولات السابقة
+        function checkPreviousAttempt() {
+            if (Storage.hasPreviousAttempt()) {
+                showSecurityAlert('تم إجراء اختبار سابق من هذا الجهاز');
+                elements.startExamBtn.disabled = true;
+                elements.startExamBtn.innerHTML = '<i class="fas fa-ban"></i> تم إجراء الاختبار مسبقاً';
+            }
+        }
+
+        // بدء عملية الاختبار
+        function startExamProcess() {
+            const studentName = elements.studentName.value.trim();
+            const examCode = elements.examCode.value.trim().toUpperCase();
+            
+            if (!studentName) {
+                alert('يرجى إدخال الاسم الكامل');
+                elements.studentName.focus();
+                return;
+            }
+            
+            if (!examCode) {
+                alert('يرجى إدخال كود الاختبار');
+                elements.examCode.focus();
+                return;
+            }
+            
+            // التحقق من المحاولات السابقة
+            if (Storage.hasPreviousAttempt()) {
+                showSecurityAlert('تم إجراء اختبار سابق من هذا الجهاز');
+                elements.startExamBtn.disabled = true;
+                elements.startExamBtn.innerHTML = '<i class="fas fa-ban"></i> تم إجراء الاختبار مسبقاً';
+                return;
+            }
+            
+            // البحث عن الاختبار من التخزين الموحد
+            currentExam = Storage.getExam(examCode);
+            
+            if (!currentExam) {
+                alert('كود الاختبار غير صحيح');
+                elements.examCode.focus();
+                return;
+            }
+            
+            // حفظ بيانات الطالب
+            currentExam.studentName = studentName;
+            
+            // عرض معلومات الاختبار
+            elements.examTitle.textContent = currentExam.title;
+            elements.infoTime.textContent = currentExam.time + " دقيقة";
+            elements.infoQuestions.textContent = currentExam.questions.length + " سؤال";
+            
+            showPage('examInfoPage');
+        }
+
+        // بدء الاختبار
+        function startExam() {
+            // تسجيل المحاولة
+            Storage.recordAttempt();
+            
+            // تهيئة بيانات الامتحان
+            currentQuestionIndex = 0;
+            studentAnswers = new Array(currentExam.questions.length).fill(null);
+            examTimeLeft = currentExam.time * 60; // تحويل إلى ثواني
+            examStarted = true;
+            securityViolations = 0;
+            
+            // تحديث واجهة الامتحان
+            elements.currentExamTitle.textContent = currentExam.title;
+            elements.totalQuestions.textContent = currentExam.questions.length;
+            
+            // بدء المؤقت
+            startExamTimer();
+            
+            // عرض السؤال الأول
+            showQuestion(currentQuestionIndex);
+            
+            showPage('examPage');
+            
+            // محاولة الدخول في وضع ملء الشاشة
+            enterFullscreen();
+        }
+
+        // الدخول في وضع ملء الشاشة
+        function enterFullscreen() {
+            const elem = document.documentElement;
+            
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+            
+            elements.fullscreenWarning.style.display = 'none';
+        }
+
+        // بدء مؤقت الامتحان
+        function startExamTimer() {
+            updateTimerDisplay();
+            
+            examTimer = setInterval(() => {
+                examTimeLeft--;
+                updateTimerDisplay();
+                
+                // تحذير عند اقتراب انتهاء الوقت
+                if (examTimeLeft === 5 * 60) {
+                    elements.timerWarning.style.display = 'block';
+                }
+                
+                if (examTimeLeft <= 0) {
+                    clearInterval(examTimer);
+                    autoSubmitExam('انتهى وقت الاختبار');
+                }
+            }, 1000);
+        }
+
+        // تحديث عرض المؤقت
+        function updateTimerDisplay() {
+            const minutes = Math.floor(examTimeLeft / 60);
+            const seconds = examTimeLeft % 60;
+            elements.timeLeft.textContent = minutes + ":" + (seconds < 10 ? '0' : '') + seconds;
+            
+            // تحديث شريط التقدم
+            const totalTime = currentExam.time * 60;
+            const progress = ((totalTime - examTimeLeft) / totalTime) * 100;
+            elements.examProgress.style.width = progress + "%";
+        }
+
+        // عرض السؤال
+        function showQuestion(index) {
+            const question = currentExam.questions[index];
+            elements.questionText.textContent = (index + 1) + ". " + question.text;
+            
+            // تحديث عداد الأسئلة
+            elements.questionCounter.textContent = index + 1;
+            
+            // مسح الخيارات السابقة
+            elements.optionsList.innerHTML = '';
+            
+            // إضافة الخيارات الجديدة
+            question.options.forEach((option, optIndex) => {
+                const optionLabel = document.createElement('label');
+                optionLabel.className = 'option-label';
+                if (studentAnswers[index] === optIndex) {
+                    optionLabel.classList.add('selected');
+                }
+                
+                const radioInput = document.createElement('input');
+                radioInput.type = 'radio';
+                radioInput.name = 'answer';
+                radioInput.className = 'option-radio';
+                radioInput.checked = studentAnswers[index] === optIndex;
+                radioInput.addEventListener('change', () => {
+                    studentAnswers[index] = optIndex;
+                    // إزالة التحديد من جميع الخيارات
+                    document.querySelectorAll('.option-label').forEach(label => {
+                        label.classList.remove('selected');
+                    });
+                    // تحديد الخيار الحالي
+                    optionLabel.classList.add('selected');
+                });
+                
+                const optionText = document.createElement('span');
+                optionText.className = 'option-text';
+                optionText.textContent = option;
+                
+                optionLabel.appendChild(radioInput);
+                optionLabel.appendChild(optionText);
+                elements.optionsList.appendChild(optionLabel);
+            });
+            
+            // تحديث حالة أزرار التنقل
+            elements.prevQuestionBtn.disabled = index === 0;
+            elements.nextQuestionBtn.disabled = index === currentExam.questions.length - 1;
+        }
+
+        // عرض السؤال السابق
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+
+        // عرض السؤال التالي
+        function showNextQuestion() {
+            if (currentQuestionIndex < currentExam.questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+
+        // تأكيد إنهاء الاختبار
+        function confirmSubmitExam() {
+            if (confirm('هل أنت متأكد من أنك تريد إنهاء الاختبار؟ لا يمكنك العودة بعد الإنهاء.')) {
+                submitExam();
+            }
+        }
+
+        // إنهاء الاختبار تلقائياً
+        function autoSubmitExam(reason) {
+            clearInterval(examTimer);
+            alert(reason);
+            submitExam();
+        }
+
+        // إنهاء الاختبار وحساب النتيجة
+        function submitExam() {
+            clearInterval(examTimer);
+            examStarted = false;
+            
+            // حساب النتيجة
+            let correctAnswers = 0;
+            
+            currentExam.questions.forEach((question, index) => {
+                if (studentAnswers[index] === question.correctAnswer) {
+                    correctAnswers++;
+                }
+            });
+            
+            const score = Math.round((correctAnswers / currentExam.questions.length) * 100);
+            const timeSpent = formatTimeSpent(currentExam.time * 60 - examTimeLeft);
+            
+            // حفظ النتيجة في التخزين الموحد
+            const resultData = {
+                studentName: currentExam.studentName,
+                score: score,
+                correctAnswers: correctAnswers,
+                totalQuestions: currentExam.questions.length,
+                timeSpent: timeSpent
+            };
+            
+            Storage.saveResult(currentExam.id, resultData);
+            
+            // عرض النتائج
+            showResults(score, correctAnswers, timeSpent);
+        }
+
+        // تنسيق الوقت المستغرق
+        function formatTimeSpent(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return minutes + ":" + (remainingSeconds < 10 ? '0' : '') + remainingSeconds;
+        }
+
+        // عرض النتائج
+        function showResults(score, correctAnswers, timeSpent) {
+            elements.resultStudentName.textContent = currentExam.studentName;
+            elements.resultExamName.textContent = currentExam.title;
+            elements.resultTimeSpent.textContent = timeSpent;
+            elements.resultDate.textContent = new Date().toLocaleDateString('ar-EG');
+            
+            // تحديث النتيجة
+            const scoreElement = document.querySelector('.score');
+            scoreElement.textContent = score + "%";
+            
+            const scoreDescription = document.querySelector('#resultsPage p');
+            scoreDescription.textContent = "لقد أجبت بشكل صحيح على " + correctAnswers + " من " + currentExam.questions.length + " سؤال";
+            
+            showPage('resultsPage');
+            
+            // الخروج من وضع ملء الشاشة
+            exitFullscreen();
+        }
+
+        // إظهار صفحة معينة
+        function showPage(pageId) {
+            // إخفاء جميع الصفحات
+            const pages = ['loginPage', 'examInfoPage', 'examPage', 'resultsPage'];
+            pages.forEach(page => {
+                document.getElementById(page).classList.add('hidden');
+            });
+            
+            // إظهار الصفحة المطلوبة
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        // إظهار تنبيه أمني
+        function showSecurityAlert(message) {
+            elements.alertMessage.textContent = message;
+            elements.securityAlert.style.display = 'block';
+            
+            setTimeout(() => {
+                elements.securityAlert.style.display = 'none';
+            }, 3000);
+        }
+
+        // الخروج من وضع ملء الشاشة
+        function exitFullscreen() {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) {
+                document.msExitFullscreen();
+            }
+        }
+
+        // كشف الخروج من وضع ملء الشاشة
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+        document.addEventListener('msfullscreenchange', handleFullscreenChange);
+
+        function handleFullscreenChange() {
+            const isFullscreen = document.fullscreenElement || 
+                               document.webkitFullscreenElement || 
+                               document.msFullscreenElement;
+            
+            if (!isFullscreen && examStarted) {
+                elements.fullscreenWarning.style.display = 'flex';
+                securityViolations++;
+                
+                if (securityViolations >= 3) {
+                    autoSubmitExam('تم إنهاء الاختبار بسبب مخالفات أمنية متعددة');
+                }
+            }
+        }
+
+        // بدء التطبيق
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
